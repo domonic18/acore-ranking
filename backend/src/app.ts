@@ -20,6 +20,7 @@ import iconRoutes from './routes/icon.routes';
 import playermapRoutes from './routes/playermap.routes';
 import encounterRoutes from './routes/encounter.routes';
 import auctionRoutes from './routes/auction.routes';
+import mcpRoutes from './routes/mcp.routes';
 import { areDataSourcesReady, waitForDataSourcesReady } from './config/database';
 
 export function createApp(): Application {
@@ -67,6 +68,8 @@ export function createApp(): Application {
   app.use('/api/playermap', playermapRoutes);
   app.use('/api/encounter', encounterRoutes);
   app.use('/api/auction', auctionRoutes);
+  // MCP 端点(POST /api/mcp,小塔助手等外部客户端);必须先于 SPA 兜底注册
+  app.use('/api/mcp', mcpRoutes);
 
   // SPA fallback：前端路由回退到 index.html
   app.get('*', (_req, res) => {

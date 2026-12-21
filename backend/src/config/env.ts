@@ -86,6 +86,12 @@ if (mcpTokenSha256 && !/^[0-9a-f]{64}$/.test(mcpTokenSha256)) {
   throw new Error('Environment variable MCP_TOKEN_SHA256 must be 64 hex characters (sha256 of the token)');
 }
 
+// 访问统计导出令牌只存 SHA-256 哈希(64 位十六进制);未配置 = 埋点与导出端点关闭
+const trafficTokenSha256 = (process.env.TRAFFIC_EXPORT_TOKEN_SHA256 ?? '').trim().toLowerCase();
+if (trafficTokenSha256 && !/^[0-9a-f]{64}$/.test(trafficTokenSha256)) {
+  throw new Error('Environment variable TRAFFIC_EXPORT_TOKEN_SHA256 must be 64 hex characters (sha256 of the token)');
+}
+
 export const env = {
   // Application
   NODE_ENV: getEnv('NODE_ENV', 'production'),
@@ -115,6 +121,10 @@ export const env = {
   MCP_TOKEN_DAILY_QUOTA: getEnvInt('MCP_TOKEN_DAILY_QUOTA', 5000),
   // 单 IP 每分钟请求数兜底（先于鉴权的廉价闸门）
   MCP_IP_RPM: getEnvInt('MCP_IP_RPM', 120),
+
+  // 访问统计（服务流量导出契约 v1：页面埋点 → Redis 聚合 → acore-portal 定时拉取；在 SCF 控制台维护）
+  // 数据落 REDIS_URL 指向的实例；未配置哈希 = /api/internal/traffic 整体关闭（404）
+  TRAFFIC_EXPORT_TOKEN_SHA256: trafficTokenSha256,
 
   // Redis 是否显式配置：redisConn 缺省回落 127.0.0.1，无法据此判断
   REDIS_CONFIGURED: process.env.REDIS_URL !== undefined,

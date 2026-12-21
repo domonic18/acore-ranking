@@ -98,7 +98,9 @@ cp .env.example .env
 | `REDIS_URL` | Redis 连接地址，用于热点数据缓存 |
 | `ALLOWED_ORIGINS` | 允许的 CORS 来源，iframe 嵌入场景需配置父页面域名 |
 | `VITE_ICON_BASE_URL` | 图标 CDN 地址，默认 wowdb 资产 CDN（与 db.lokta.cn 同一份 WebP 图标库），一般无需覆盖 |
-| `VITE_AOWOW_BASE_URL` | 物品/法术查询外链地址 |
+
+装备 / 物品链接的悬浮浮窗与点击跳转由 wowdb（`https://db.lokta.cn`）提供：页面引入 `https://db.lokta.cn/embed/power.js`，
+物品锚点带 `data-wowdb="item=<entry>"` 即可在悬浮时显示浮窗，无需额外配置。
 
 ### 5. 启动开发环境
 

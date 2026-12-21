@@ -1,23 +1,22 @@
 import { Link } from 'react-router-dom';
 import { DataTable } from '@/shared/components/DataTable';
 import { GoldDisplay } from '@/shared/components/GoldDisplay';
-import { AOWOW_BASE_URL } from '@/shared/constants/external';
+import { wowdbItemUrl } from '@/shared/constants/external';
 import { GameIcon } from '@/shared/components/GameIcon';
 import { QUALITY_COLORS } from '@/shared/constants/game';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { AuctionItem } from '../types';
 
 function ItemCell({ item }: { item: AuctionItem }) {
-  const aowowUrl = `${AOWOW_BASE_URL}?item=${item.item_entry}`;
   const qualityColor = QUALITY_COLORS[item.quality] || '#9d9d9d';
 
   return (
     <a
-      href={aowowUrl}
+      href={wowdbItemUrl(item.item_entry)}
       target="_blank"
       rel="noopener noreferrer"
+      data-wowdb={`item=${item.item_entry}`}
       className="flex items-center gap-2 hover:opacity-80"
-      title={item.item_name}
     >
       <div
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded border"

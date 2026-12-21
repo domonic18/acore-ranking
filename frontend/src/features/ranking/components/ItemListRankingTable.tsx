@@ -1,4 +1,4 @@
-import { AOWOW_BASE_URL } from '@/shared/constants/external';
+import { wowdbItemUrl } from '@/shared/constants/external';
 import { GameIcon } from '@/shared/components/GameIcon';
 import { BaseRankingTable } from './BaseRankingTable';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -10,15 +10,13 @@ interface ItemIconProps {
 }
 
 function ItemIcon({ item, color }: ItemIconProps) {
-  const aowowUrl = `${AOWOW_BASE_URL}?item=${item.item_entry}`;
-
   return (
     <a
-      href={aowowUrl}
+      href={wowdbItemUrl(item.item_entry)}
       target="_blank"
       rel="noopener noreferrer"
+      data-wowdb={`item=${item.item_entry}`}
       className="flex items-center gap-1.5 rounded px-1.5 py-1 hover:bg-secondary/60"
-      title={item.name}
     >
       <div
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded border"

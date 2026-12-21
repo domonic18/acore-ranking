@@ -12,4 +12,6 @@ export function iconUrl(icon: string | null | undefined): string | null {
   return name ? `${ICON_CDN_BASE}/${encodeURIComponent(name)}.webp` : null;
 }
 
-export const AOWOW_BASE_URL = import.meta.env.VITE_AOWOW_BASE_URL || 'https://wowgaming.altervista.org/aowow';
+export const WOWDB_BASE_URL = 'https://db.lokta.cn';
+
+export const wowdbItemUrl = (itemEntry: number): string => `${WOWDB_BASE_URL}/item/${itemEntry}`;

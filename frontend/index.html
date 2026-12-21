@@ -6,12 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>泰坦之眼 · TitanEye</title>
     <script type="text/javascript">
-      var aowow_tooltips = { "colorlinks": true, "iconizelinks": false, "renamelinks": false };
+      // wowdb 浮窗 SDK（db.lokta.cn/embed/power.js）：三个增强开关全关 = 页面加载零请求，只在悬浮
+      // 带 data-wowdb 的装备链接时按需拉 tooltip（db.lokta.cn 侧边缘缓存 1h）。
+      window.wowdbTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };
     </script>
-    <!-- aowow 浮窗脚本放在第三方 CDN 上,实测加载 ~185ms。不加 defer 会阻塞 HTML 解析,
-         把首屏(app bundle 的发现时机)一起拖住;defer 后执行顺序不变(仍在主 bundle 之前),
-         但解析不再等待它。浮窗走 document 级 mouseover 委托,后渲染的链接同样生效。 -->
-    <script type="text/javascript" defer src="https://wowgaming.altervista.org/aowow/static/widgets/power.js"></script>
+    <!-- SDK 放在 db.lokta.cn（EdgeOne CDN），实测不阻塞首屏。用 defer 而不是 async：SDK 启动时直接
+         挂 document.body（MutationObserver 跟进 React 后渲染的链接），defer 保证 body 已存在；
+         defer 脚本仍早于 type="module" 的主 bundle 执行，顺序与原先一致。 -->
+    <script type="text/javascript" defer src="https://db.lokta.cn/embed/power.js"></script>
   </head>
   <body>
     <div id="root"></div>

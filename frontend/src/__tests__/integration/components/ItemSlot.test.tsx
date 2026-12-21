@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { ItemSlot } from '@/features/character/components/ItemSlot';
+import { iconUrl } from '@/shared/constants/external';
 import type { CharacterItem } from '@/features/character/types';
 
 const item: CharacterItem = {
@@ -24,10 +25,7 @@ describe('ItemSlot', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     // 浮窗负责展示名称，锚点不再带原生 title
     expect(link).not.toHaveAttribute('title');
-    expect(screen.getByAltText(item.name)).toHaveAttribute(
-      'src',
-      'https://assets.lokta.cn/wowdb/icons/inv_sword_39.webp',
-    );
+    expect(screen.getByAltText(item.name)).toHaveAttribute('src', iconUrl('INV_Sword_39'));
   });
 
   it('当槽位为空时应只渲染槽位名占位而不渲染链接', () => {

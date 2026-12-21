@@ -80,11 +80,18 @@ export const redisConn = parseRedisUrl(process.env.REDIS_URL) ?? {
   db: 0,
 };
 
+// MCP 令牌只存 SHA-256 哈希(64 位十六进制);未配置 = MCP 端点关闭
+const mcpTokenSha256 = (process.env.MCP_TOKEN_SHA256 ?? '').trim().toLowerCase();
+if (mcpTokenSha256 && !/^[0-9a-f]{64}$/.test(mcpTokenSha256)) {
+  throw new Error('Environment variable MCP_TOKEN_SHA256 must be 64 hex characters (sha256 of the token)');
+}
+
 export const env = {
   // Application
   NODE_ENV: getEnv('NODE_ENV', 'production'),
   PORT: getEnvInt('PORT', 9000),
   LOG_LEVEL: getEnv('LOG_LEVEL', 'info'),
+  APP_VERSION: getEnv('APP_VERSION', 'dev'),
 
   // Database names only (connection via DB_URL)
   DB_AUTH: getEnv('DB_AUTH', 'acore_auth'),
@@ -99,6 +106,18 @@ export const env = {
 
   // Achievement
   RECENT_ACHIEVEMENT_LIMIT: getEnvInt('RECENT_ACHIEVEMENT_LIMIT', 50),
+
+  // MCP（外部客户端只读查询，如主站小塔助手）
+  MCP_TOKEN_NAME: getEnv('MCP_TOKEN_NAME', 'portal-assistant'),
+  MCP_TOKEN_SHA256: mcpTokenSha256,
+  // 令牌级限速：每秒调用数 + 每日调用总量（北京时间日切）
+  MCP_TOKEN_QPS: getEnvInt('MCP_TOKEN_QPS', 10),
+  MCP_TOKEN_DAILY_QUOTA: getEnvInt('MCP_TOKEN_DAILY_QUOTA', 5000),
+  // 单 IP 每分钟请求数兜底（先于鉴权的廉价闸门）
+  MCP_IP_RPM: getEnvInt('MCP_IP_RPM', 120),
+
+  // Redis 是否显式配置：redisConn 缺省回落 127.0.0.1，无法据此判断
+  REDIS_CONFIGURED: process.env.REDIS_URL !== undefined,
 } as const;
 
 export const isDevelopment = env.NODE_ENV === 'development';

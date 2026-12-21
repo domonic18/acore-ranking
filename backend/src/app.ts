@@ -8,6 +8,8 @@ import { requestLogger } from './middleware/request-logger';
 import { errorHandler } from './middleware/error-handler';
 import { responseFormatter } from './middleware/response-formatter';
 import { iframeCors } from './middleware/iframe-cors';
+import { compressionMiddleware, restoreBrowserAcceptEncoding } from './middleware/compression';
+import { setAssetCacheHeaders } from './middleware/static-cache';
 
 import onlineRoutes from './routes/online.routes';
 import rankingRoutes from './routes/ranking.routes';
@@ -20,10 +22,13 @@ import iconRoutes from './routes/icon.routes';
 import playermapRoutes from './routes/playermap.routes';
 import encounterRoutes from './routes/encounter.routes';
 import auctionRoutes from './routes/auction.routes';
+import mcpRoutes from './routes/mcp.routes';
 import { areDataSourcesReady, waitForDataSourcesReady } from './config/database';
 
 export function createApp(): Application {
   const app = express();
+  // 网关注入的 X-Forwarded-For 首段才是客户端；不设时 req.ip（请求日志）恒为 127.0.0.1
+  app.set('trust proxy', true);
 
   app.use(helmet({ frameguard: false }));
   app.use(iframeCors);
@@ -31,13 +36,21 @@ export function createApp(): Application {
     origin: env.ALLOWED_ORIGINS.split(',') || '*',
     credentials: true,
   }));
+
+  // 网关改写 Accept-Encoding：先为浏览器请求恢复可接受编码，再进压缩协商（静态 chunk 与 API JSON 同时受益）
+  app.use(restoreBrowserAcceptEncoding);
+  app.use(compressionMiddleware);
+
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
   app.use(requestLogger);
   app.use(responseFormatter);
 
   // 静态资源优先，不经过 API 路由层和数据库检查
-  app.use(express.static(path.join(__dirname, 'public')));
+  const publicDir = path.join(__dirname, 'public');
+  // assets/ 下只有带内容哈希的 Vite 产物给 immutable；原样拷贝的 icons / maps 等无哈希文件保持协商缓存
+  app.use('/assets', express.static(path.join(publicDir, 'assets'), { setHeaders: setAssetCacheHeaders }));
+  app.use(express.static(publicDir));
 
   // API 路由健康检查：数据库未就绪时先等待（冷启动窗口），超时再返回 503
   app.use('/api', async (req, res, next) => {
@@ -67,6 +80,8 @@ export function createApp(): Application {
   app.use('/api/playermap', playermapRoutes);
   app.use('/api/encounter', encounterRoutes);
   app.use('/api/auction', auctionRoutes);
+  // MCP 端点(POST /api/mcp,小塔助手等外部客户端);必须先于 SPA 兜底注册
+  app.use('/api/mcp', mcpRoutes);
 
   // SPA fallback：前端路由回退到 index.html
   app.get('*', (_req, res) => {

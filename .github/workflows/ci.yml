@@ -34,8 +34,7 @@ env:
   NAMESPACE: ${{ secrets.TCR_NAMESPACE }}
   IMAGE_NAME: acore-ranking
   # 前端构建参数 —— Vite 在编译时内联到静态 JS 中
-  VITE_ICON_BASE_URL: ${{ vars.VITE_ICON_BASE_URL || 'https://wow.zamimg.com/images/wow/icons/medium' }}
-  VITE_AOWOW_BASE_URL: ${{ vars.VITE_AOWOW_BASE_URL || 'https://wowgaming.altervista.org/aowow' }}
+  VITE_ICON_BASE_URL: ${{ vars.VITE_ICON_BASE_URL || 'https://assets.lokta.cn/wowdb/icons' }}
   VITE_WIDGET_DETAIL_URL: ${{ vars.VITE_WIDGET_DETAIL_URL || '' }}
   VITE_WIDGET_ONLINE_URL: ${{ vars.VITE_WIDGET_ONLINE_URL || '' }}
 
@@ -82,7 +81,6 @@ jobs:
         working-directory: frontend
         env:
           VITE_ICON_BASE_URL: ${{ env.VITE_ICON_BASE_URL }}
-          VITE_AOWOW_BASE_URL: ${{ env.VITE_AOWOW_BASE_URL }}
           VITE_APP_VERSION: ${{ steps.version.outputs.app_version }}
         run: npm run build
 
@@ -194,7 +192,6 @@ jobs:
             ${{ steps.vars.outputs.latest_tag }}
           build-args: |
             VITE_ICON_BASE_URL=${{ env.VITE_ICON_BASE_URL }}
-            VITE_AOWOW_BASE_URL=${{ env.VITE_AOWOW_BASE_URL }}
             VITE_WIDGET_DETAIL_URL=${{ env.VITE_WIDGET_DETAIL_URL }}
             VITE_WIDGET_ONLINE_URL=${{ env.VITE_WIDGET_ONLINE_URL }}
             VITE_APP_VERSION=${{ steps.vars.outputs.app_version }}

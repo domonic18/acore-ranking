@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { ICON_BASE_URL, ICON_FALLBACK_URL } from '@/shared/constants/external';
+import { GameIcon } from '@/shared/components/GameIcon';
 import type { CharacterAchievements as CA } from '../types';
 
 interface CharacterAchievementsProps {
@@ -115,7 +115,7 @@ export function CharacterAchievements({ data }: CharacterAchievementsProps) {
                 >
                   <div className={`h-10 w-10 shrink-0 overflow-hidden rounded ${isEarned ? '' : 'opacity-50'}`}>
                     {achIcon ? (
-                      <img src={`${ICON_BASE_URL}/${achIcon.toLowerCase()}.jpg`} alt="" className="h-10 w-10" loading="lazy" onError={(e) => { const target = e.target as HTMLImageElement; if (!target.src.includes(ICON_FALLBACK_URL)) { target.src = `${ICON_FALLBACK_URL}/${achIcon.toLowerCase()}.jpg`; } }} />
+                      <GameIcon icon={achIcon} className="h-10 w-10" />
                     ) : (
                       <div className="h-10 w-10 bg-muted" />
                     )}

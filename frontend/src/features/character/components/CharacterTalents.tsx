@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
-import { ICON_BASE_URL, ICON_FALLBACK_URL } from '@/shared/constants/external';
+import { GameIcon } from '@/shared/components/GameIcon';
 import type { CharacterTalents as CharacterTalentsData } from '../types';
 
 interface CharacterTalentsProps {
@@ -14,20 +14,7 @@ function TalentTreeView({ tree, learnedSpells, points }: { tree: CharacterTalent
   return (
     <div className="rounded-lg border bg-card p-3">
       <div className="mb-3 flex items-center justify-center gap-2">
-        {treeIcon && (
-          <img
-            src={`${ICON_BASE_URL}/${treeIcon}.jpg`}
-            alt={tree.name}
-            className="h-8 w-8 rounded"
-            loading="lazy"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              if (!target.src.includes(ICON_FALLBACK_URL)) {
-                target.src = `${ICON_FALLBACK_URL}/${treeIcon}.jpg`;
-              }
-            }}
-          />
-        )}
+        {treeIcon && <GameIcon icon={treeIcon} alt={tree.name} className="h-8 w-8 rounded" />}
         <span className="font-semibold">{tree.name}</span>
         <span className="text-sm text-muted-foreground">({points})</span>
       </div>
@@ -55,18 +42,10 @@ function TalentTreeView({ tree, learnedSpells, points }: { tree: CharacterTalent
               <div key={spell.id} className="relative h-11 w-11">
                 {spellIcon && (
                   <>
-                    <img
-                      src={`${ICON_BASE_URL}/${spellIcon.toLowerCase()}.jpg`}
-                      alt=""
+                    <GameIcon
+                      icon={spellIcon}
                       title={`${tree.name}天赋 (${rank}/${ranks.length})`}
                       className={`h-11 w-11 rounded border-2 ${isLearned ? (isMax ? 'border-yellow-500' : 'border-green-500') : 'border-gray-600 grayscale'}`}
-                      loading="lazy"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        if (!target.src.includes(ICON_FALLBACK_URL)) {
-                          target.src = `${ICON_FALLBACK_URL}/${spellIcon.toLowerCase()}.jpg`;
-                        }
-                      }}
                     />
                     {isLearned && (
                       <span className="absolute -bottom-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded bg-black px-1 text-[10px] text-white">

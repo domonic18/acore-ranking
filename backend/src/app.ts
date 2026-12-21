@@ -18,7 +18,6 @@ import achievementRoutes from './routes/achievement.routes';
 import banlistRoutes from './routes/banlist.routes';
 import characterRoutes from './routes/character.routes';
 import healthRoutes from './routes/health.routes';
-import iconRoutes from './routes/icon.routes';
 import playermapRoutes from './routes/playermap.routes';
 import encounterRoutes from './routes/encounter.routes';
 import auctionRoutes from './routes/auction.routes';
@@ -76,7 +75,6 @@ export function createApp(): Application {
   app.use('/api/banlist', banlistRoutes);
   app.use('/api/character', characterRoutes);
   app.use('/api/health', healthRoutes);
-  app.use('/api/icons', iconRoutes);
   app.use('/api/playermap', playermapRoutes);
   app.use('/api/encounter', encounterRoutes);
   app.use('/api/auction', auctionRoutes);

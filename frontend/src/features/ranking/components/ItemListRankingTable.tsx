@@ -1,4 +1,5 @@
-import { ICON_BASE_URL, ICON_FALLBACK_URL, AOWOW_BASE_URL } from '@/shared/constants/external';
+import { AOWOW_BASE_URL } from '@/shared/constants/external';
+import { GameIcon } from '@/shared/components/GameIcon';
 import { BaseRankingTable } from './BaseRankingTable';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { RankPlayer, RankedItem } from '../types';
@@ -9,7 +10,6 @@ interface ItemIconProps {
 }
 
 function ItemIcon({ item, color }: ItemIconProps) {
-  const iconUrl = item.icon ? `${ICON_BASE_URL}/${item.icon.toLowerCase()}.jpg` : null;
   const aowowUrl = `${AOWOW_BASE_URL}?item=${item.item_entry}`;
 
   return (
@@ -24,21 +24,8 @@ function ItemIcon({ item, color }: ItemIconProps) {
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded border"
         style={{ borderColor: color }}
       >
-        {iconUrl ? (
-          <img
-            src={iconUrl}
-            alt={item.name}
-            className="h-6 w-6 rounded"
-            loading="lazy"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              if (item.icon && !target.src.includes(ICON_FALLBACK_URL)) {
-                target.src = `${ICON_FALLBACK_URL}/${item.icon.toLowerCase()}.jpg`;
-              } else {
-                target.style.display = 'none';
-              }
-            }}
-          />
+        {item.icon ? (
+          <GameIcon icon={item.icon} alt={item.name} className="h-6 w-6 rounded" />
         ) : (
           <span className="text-[8px] text-muted-foreground">?</span>
         )}

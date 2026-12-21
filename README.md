@@ -97,7 +97,7 @@ cp .env.example .env
 | `DB_URL` / `DB_AUTH` / `DB_CHARACTERS` / `DB_WORLD` | AzerothCore 数据库连接信息 |
 | `REDIS_URL` | Redis 连接地址，用于热点数据缓存 |
 | `ALLOWED_ORIGINS` | 允许的 CORS 来源，iframe 嵌入场景需配置父页面域名 |
-| `VITE_ICON_BASE_URL` | 图标 CDN 地址，默认使用 Wowhead CDN，生产环境建议配置为自托管 CDN 如腾讯云 COS |
+| `VITE_ICON_BASE_URL` | 图标 CDN 地址，默认 wowdb 资产 CDN（与 db.lokta.cn 同一份 WebP 图标库），一般无需覆盖 |
 | `VITE_AOWOW_BASE_URL` | 物品/法术查询外链地址 |
 
 ### 5. 启动开发环境
@@ -130,24 +130,12 @@ make down
 
 ## 图标资源说明
 
-### 本地图标下载（可选）
+游戏图标（物品 / 天赋 / 成就）统一从 **wowdb 资产 CDN** 加载：`https://assets.lokta.cn/wowdb/icons/<小写图标名>.webp`
+（64×64 WebP，由 acore-wowdb 的 `wowdb-sync assets upload` 从 acore-resouces 整库同步，一年 immutable 缓存）。
+后端透出的图标名来自 `src/generated/*` 的 DBC 映射（`ItemDisplayInfo` / `SpellIcon`），前端 `iconUrl()` 统一转小写拼 URL；
+CDN 缺图（源站本身缺失的少量成就图标）时直接隐藏图片、保留品质色边框占位。
 
-如需将图标下载到本地或上传到自己的 CDN，可使用以下脚本：
-
-```bash
-# 1. 从生成的 TypeScript 常量中提取所有图标名
-cd backend
-cat src/generated/itemDisplayInfo.ts src/generated/spellIcon.ts src/generated/achievements.ts | \
-  grep -oP '[a-zA-Z0-9_]+' | sort -u > /tmp/icon_list.txt
-
-# 2. 批量下载图标到 frontend/public/assets/icons/wow/
-node ../scripts/download-icons.js
-
-# 或使用 Shell 版本（需安装 GNU parallel）
-bash ../scripts/download-icons.sh
-```
-
-> 注意：`download-icons.js` 依赖 `/tmp/icon_list.txt`，该文件需自行从生成的数据文件中提取所有唯一的图标名称。
+如需自建图标源，覆盖 `VITE_ICON_BASE_URL` 指向一个按 `<小写图标名>.webp` 组织的目录即可。
 
 ## 项目结构
 

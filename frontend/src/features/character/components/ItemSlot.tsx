@@ -1,5 +1,6 @@
 import { QUALITY_COLORS } from '@/shared/constants/game';
-import { ICON_BASE_URL, ICON_FALLBACK_URL, AOWOW_BASE_URL } from '@/shared/constants/external';
+import { AOWOW_BASE_URL } from '@/shared/constants/external';
+import { GameIcon } from '@/shared/components/GameIcon';
 import type { CharacterItem } from '../types';
 
 const slotNames: Record<number, string> = {
@@ -18,7 +19,6 @@ interface ItemSlotProps {
 export function ItemSlot({ slot, item, reverse }: ItemSlotProps) {
   const qualityColor = item ? (QUALITY_COLORS[item.quality] ?? '#fff') : undefined;
   const iconName = item?.icon ?? '';
-  const iconUrl = iconName ? `${ICON_BASE_URL}/${iconName.toLowerCase()}.jpg` : null;
   const aowowUrl = item ? `${AOWOW_BASE_URL}?item=${item.item_entry}` : undefined;
   const aowowRel = item ? `item=${item.item_entry}&amp;domain=4` : undefined;
 
@@ -29,21 +29,8 @@ export function ItemSlot({ slot, item, reverse }: ItemSlotProps) {
         style={item ? { borderColor: qualityColor } : undefined}
         title={item ? `${slotNames[slot]} - ${item.name}` : slotNames[slot]}
       >
-        {iconUrl ? (
-          <img
-            src={iconUrl}
-            alt={item!.name}
-            className="h-10 w-10 rounded"
-            loading="lazy"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              if (!target.src.includes(ICON_FALLBACK_URL)) {
-                target.src = `${ICON_FALLBACK_URL}/${iconName.toLowerCase()}.jpg`;
-              } else {
-                target.style.display = 'none';
-              }
-            }}
-          />
+        {iconName ? (
+          <GameIcon icon={iconName} alt={item!.name} className="h-10 w-10 rounded" />
         ) : (
           <span className="text-[10px] text-muted-foreground">{slotNames[slot]}</span>
         )}

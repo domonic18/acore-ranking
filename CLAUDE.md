@@ -19,6 +19,7 @@ AzerothCore private server ranking service. Replaces legacy PHP `wow_wrapper` wi
 5. **Height reporting**: When embedded, pages report content height to the parent via `postMessage` so the parent can size the iframe to fit (protocol in `frontend/src/shared/constants/embed.ts`)
 6. **Available height**: The parent may push the iframe's usable height down to the child (`height-available`); the child then crops its content to that height with a bottom fade and a "view all" link instead of scrolling inside the iframe (used by the portal homepage's achievement embed, which must stay equal-height with the sidebar)
 7. **MCP is read-only and stateless**: `POST /api/mcp` (Streamable HTTP, no sessions) exposes only the Service layer behind a static SHA-256 token hash (`MCP_TOKEN_SHA256`; unset = endpoint 404). Rate limits (per-token QPS + daily quota, per-IP RPM) count in Redis when `REDIS_URL` is configured, else in-process. No database writes anywhere; banlist is deliberately not exposed
+8. **Access-traffic export is business-only and Redis-backed**: the SPA beacons every route change to `POST /api/internal/traffic/beacon`; the server normalizes the path (list pages by path, `/character/<lowercase name>` per character, anything unknown → `/other`), aggregates per UTC hour in Redis with a 200 page-key cap (overflow folds into `/other`), counts Beijing-day PV/UV, and serves the service-traffic contract v1 `business` segment at `GET /api/internal/traffic` (Bearer; `TRAFFIC_EXPORT_TOKEN_SHA256`, unset = both endpoints 404). Beacon failures are swallowed; Redis unconfigured → beacons dropped, export 503. No traffic admin page here — acore-portal is the only consumer/viewer
 
 ## Directory Structure
 
@@ -26,6 +27,7 @@ AzerothCore private server ranking service. Replaces legacy PHP `wow_wrapper` wi
 - `backend/src/services/`: Thick business logic, cache management
 - `backend/src/repositories/`: TypeORM query encapsulation
 - `backend/src/mcp/`: MCP server (auth gate, rate limiter, tool definitions); tools reuse services, zero new SQL
+- `backend/src/services/traffic.service.ts` + `routes/traffic.routes.ts`: access-traffic producer (path normalization, Redis aggregation, contract v1 export)
 - `frontend/src/features/`: Feature-based organization (online/ranking/hardcore/...)
 - `frontend/src/shared/`: Cross-feature utilities, API client, components
 

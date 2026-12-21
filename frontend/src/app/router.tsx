@@ -1,6 +1,7 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
 import App from './App';
+import { PageBeacon } from '@/shared/components/PageBeacon';
 
 const LoadingState = () => (
   <div className="flex min-h-[160px] items-center justify-center py-12">
@@ -21,90 +22,101 @@ const AuctionPage = lazy(() => import('@/pages/AuctionPage'));
 
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <App />,
+    // 无路径布局层：页面访问埋点要覆盖 App 布局之外的 /achievement、/banlist、/widget、/playermap
+    element: (
+      <>
+        <PageBeacon />
+        <Outlet />
+      </>
+    ),
     children: [
-      { index: true, element: <Navigate to="/ranking" replace /> },
       {
-        path: 'online',
+        path: '/',
+        element: <App />,
+        children: [
+          { index: true, element: <Navigate to="/ranking" replace /> },
+          {
+            path: 'online',
+            element: (
+              <Suspense fallback={<LoadingState />}>
+                <OnlinePage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'ranking',
+            element: (
+              <Suspense fallback={<LoadingState />}>
+                <RankingPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'hardcore',
+            element: (
+              <Suspense fallback={<LoadingState />}>
+                <HardcorePage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'character/:name',
+            element: (
+              <Suspense fallback={<LoadingState />}>
+                <CharacterPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'encounter',
+            element: (
+              <Suspense fallback={<LoadingState />}>
+                <EncounterPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'auction',
+            element: (
+              <Suspense fallback={<LoadingState />}>
+                <AuctionPage />
+              </Suspense>
+            ),
+          },
+        ],
+      },
+      {
+        path: '/achievement',
         element: (
           <Suspense fallback={<LoadingState />}>
-            <OnlinePage />
+            <AchievementPage />
           </Suspense>
         ),
       },
       {
-        path: 'ranking',
+        path: '/banlist',
         element: (
           <Suspense fallback={<LoadingState />}>
-            <RankingPage />
+            <BanlistPage />
           </Suspense>
         ),
       },
       {
-        path: 'hardcore',
+        path: '/widget/online',
         element: (
           <Suspense fallback={<LoadingState />}>
-            <HardcorePage />
+            <OnlineWidgetPage />
           </Suspense>
         ),
       },
       {
-        path: 'character/:name',
+        path: '/playermap',
         element: (
           <Suspense fallback={<LoadingState />}>
-            <CharacterPage />
-          </Suspense>
-        ),
-      },
-      {
-        path: 'encounter',
-        element: (
-          <Suspense fallback={<LoadingState />}>
-            <EncounterPage />
-          </Suspense>
-        ),
-      },
-      {
-        path: 'auction',
-        element: (
-          <Suspense fallback={<LoadingState />}>
-            <AuctionPage />
+            <PlayerMapPage />
           </Suspense>
         ),
       },
     ],
-  },
-  {
-    path: '/achievement',
-    element: (
-      <Suspense fallback={<LoadingState />}>
-        <AchievementPage />
-      </Suspense>
-    ),
-  },
-  {
-    path: '/banlist',
-    element: (
-      <Suspense fallback={<LoadingState />}>
-        <BanlistPage />
-      </Suspense>
-    ),
-  },
-  {
-    path: '/widget/online',
-    element: (
-      <Suspense fallback={<LoadingState />}>
-        <OnlineWidgetPage />
-      </Suspense>
-    ),
-  },
-  {
-    path: '/playermap',
-    element: (
-      <Suspense fallback={<LoadingState />}>
-        <PlayerMapPage />
-      </Suspense>
-    ),
   },
 ]);

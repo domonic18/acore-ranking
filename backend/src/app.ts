@@ -22,6 +22,7 @@ import playermapRoutes from './routes/playermap.routes';
 import encounterRoutes from './routes/encounter.routes';
 import auctionRoutes from './routes/auction.routes';
 import mcpRoutes from './routes/mcp.routes';
+import trafficRoutes from './routes/traffic.routes';
 import { areDataSourcesReady, waitForDataSourcesReady } from './config/database';
 
 export function createApp(): Application {
@@ -52,8 +53,9 @@ export function createApp(): Application {
   app.use(express.static(publicDir));
 
   // API 路由健康检查：数据库未就绪时先等待（冷启动窗口），超时再返回 503
+  // /internal/* 访问统计只依赖 Redis，不在冷启动窗口陪等数据库
   app.use('/api', async (req, res, next) => {
-    if (req.path === '/health' || areDataSourcesReady()) {
+    if (req.path === '/health' || req.path.startsWith('/internal/') || areDataSourcesReady()) {
       next();
       return;
     }
@@ -80,6 +82,8 @@ export function createApp(): Application {
   app.use('/api/auction', auctionRoutes);
   // MCP 端点(POST /api/mcp,小塔助手等外部客户端);必须先于 SPA 兜底注册
   app.use('/api/mcp', mcpRoutes);
+  // 访问统计(页面埋点 + 契约 v1 导出,供 acore-portal 拉取);必须先于 SPA 兜底注册
+  app.use('/api/internal/traffic', trafficRoutes);
 
   // SPA fallback：前端路由回退到 index.html
   app.get('*', (_req, res) => {

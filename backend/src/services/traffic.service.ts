@@ -219,9 +219,16 @@ async function withinBeaconLimit(redis: Redis, ip: string, at: Date): Promise<bo
   }
 }
 
+/** 进程内首笔埋点等 Redis 握手的最长时间:只等这一次,之后未就绪(重连中)一律直接丢弃 */
+const FIRST_BEACON_READY_WAIT_MS = 1_000;
+let firstBeaconSeen = false;
+
 /** 记一次页面访问;Redis 未配置 / 未就绪 / 超频 / 写入失败 → false(调用方静默丢弃) */
 export async function recordPageView(input: { path: string; ip: string; at?: Date }): Promise<boolean> {
-  const redis = await readyRedis(0);
+  // 懒连接在首笔到来时才发起握手,不等的话每次冷启动 / 发布都恰好丢第一笔访问;
+  // 只在首笔上等,Redis 故障时至多拖慢一个请求,不会把整段故障期的埋点都挂住
+  const redis = await readyRedis(firstBeaconSeen ? 0 : FIRST_BEACON_READY_WAIT_MS);
+  firstBeaconSeen = true;
   if (!redis) return false;
   const at = input.at ?? new Date();
   if (!(await withinBeaconLimit(redis, input.ip, at))) return false;

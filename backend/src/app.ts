@@ -10,6 +10,7 @@ import { responseFormatter } from './middleware/response-formatter';
 import { iframeCors } from './middleware/iframe-cors';
 import { compressionMiddleware, restoreBrowserAcceptEncoding } from './middleware/compression';
 import { setAssetCacheHeaders } from './middleware/static-cache';
+import { topLevelRedirect } from './middleware/top-level-redirect';
 
 import onlineRoutes from './routes/online.routes';
 import rankingRoutes from './routes/ranking.routes';
@@ -45,6 +46,8 @@ export function createApp(): Application {
   app.use(express.urlencoded({ extended: true }));
   app.use(requestLogger);
   app.use(responseFormatter);
+  // 低调模式跳转须排在静态与 SPA 兜底之前（否则 "/" 被 index.html 接走）；iframe / /api / 静态资源放行
+  app.use(topLevelRedirect);
 
   // 静态资源优先，不经过 API 路由层和数据库检查
   const publicDir = path.join(__dirname, 'public');

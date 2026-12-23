@@ -110,6 +110,10 @@ export const env = {
   // CORS / iframe
   ALLOWED_ORIGINS: getEnv('ALLOWED_ORIGINS', '*'),
 
+  // 低调模式：浏览器顶层打开本站（地址栏直达）即 302 到该地址（默认数据库站）；空串 = 关闭。
+  // 只影响 document 导航，门户 iframe 嵌入 / /api / 静态资源放行（见 middleware/top-level-redirect.ts）
+  TOP_LEVEL_REDIRECT_URL: getEnv('TOP_LEVEL_REDIRECT_URL', 'https://db.lokta.cn/'),
+
   // Achievement
   RECENT_ACHIEVEMENT_LIMIT: getEnvInt('RECENT_ACHIEVEMENT_LIMIT', 50),
 

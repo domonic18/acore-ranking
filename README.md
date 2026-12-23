@@ -97,6 +97,7 @@ cp .env.example .env
 | `DB_URL` / `DB_AUTH` / `DB_CHARACTERS` / `DB_WORLD` | AzerothCore 数据库连接信息 |
 | `REDIS_URL` | Redis 连接地址，用于热点数据缓存与访问统计聚合（页面 PV / UV，保留 35 天） |
 | `ALLOWED_ORIGINS` | 允许的 CORS 来源，iframe 嵌入场景需配置父页面域名 |
+| `TOP_LEVEL_REDIRECT_URL` | 低调模式：浏览器地址栏直接打开本站即 302 到该地址（默认 `https://db.lokta.cn/`），门户 iframe 嵌入 / `/api` / 静态资源不受影响；本地开发想直接看页面时置空 |
 | `VITE_ICON_BASE_URL` | 图标 CDN 地址，默认 wowdb 资产 CDN（与 db.lokta.cn 同一份 WebP 图标库），一般无需覆盖 |
 | `TRAFFIC_EXPORT_TOKEN_SHA256` | 访问统计导出令牌的 SHA-256 哈希（acore-portal 统计看板拉取 `GET /api/internal/traffic` 用）；不配 = 页面埋点与导出端点关闭 |
 
